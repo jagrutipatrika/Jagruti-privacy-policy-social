@@ -1,0 +1,121 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Editorial Sage-Cream Backdrop -->
+    <path
+        android:fillColor="#DCEEE0"
+        android:pathData="M60,0 A60,60 0 1,1 59.99,0 Z" />
+
+    <!-- Subtle Decorative Inner Halo Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8C6200"
+        android:strokeAlpha="0.35"
+        android:strokeWidth="1.5"
+        android:pathData="M60,6 A54,54 0 1,1 59.99,6 Z" />
+
+    <!-- Soft Architectural Arch Behind Portrait -->
+    <path
+        android:fillColor="#C6E2CC"
+        android:pathData="M24,104 L24,58 A36,36 0 0,1 96,58 L96,104 A58,58 0 0,1 24,104 Z" />
+
+    <!-- Shoulders / Forest Green Kurta Silhouette -->
+    <path
+        android:fillColor="#1B5E20"
+        android:pathData="M18,108 C22,87 38,79 60,79 C82,79 98,87 102,108 A58,58 0 0,1 18,108 Z" />
+
+    <!-- Traditional Odia Utariya / Handloom Stole Accent with Gold Trim -->
+    <path
+        android:fillColor="#2E7D32"
+        android:pathData="M36,82 C44,92 52,101 58,118 L43,117 C37,104 30,94 26,89 Z" />
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M34,83 C42,93 50,102 56,118 L53,118 C47,103 39,94 31,84 Z" />
+
+    <!-- Kurta Center Placket & Collar Trim -->
+    <path
+        android:fillColor="#FCFBF7"
+        android:pathData="M52,79 L60,92 L68,79 Z" />
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M59,90 L61,90 L61,109 L59,109 Z" />
+
+    <!-- Neck & Chin Shadow -->
+    <path
+        android:fillColor="#C48361"
+        android:pathData="M51,67 L69,67 L69,82 C69,86 65,89 60,89 C55,89 51,86 51,82 Z" />
+
+    <!-- Ears -->
+    <path
+        android:fillColor="#D49472"
+        android:pathData="M38,49 C34.5,49 33,52.5 34,56 C34.8,59 37,60.5 39.5,60 Z" />
+    <path
+        android:fillColor="#D49472"
+        android:pathData="M82,49 C85.5,49 87,52.5 86,56 C85.2,59 83,60.5 80.5,60 Z" />
+
+    <!-- Face -->
+    <path
+        android:fillColor="#DF9F7D"
+        android:pathData="M39,46 C39,32 48,24 60,24 C72,24 81,32 81,46 L81,55 C81,66 72,74 60,74 C48,74 39,66 39,55 Z" />
+
+    <!-- Modern Hair -->
+    <path
+        android:fillColor="#262B28"
+        android:pathData="M38,48 C36,34 43,20 60,20 C75,20 84,30 82,47 C80,41 78,36 74,34 C66,38 52,37 44,34 C41,37 39,42 38,48 Z" />
+
+    <!-- Eyebrows -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#262B28"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M46,45 Q50.5,43 54.5,44.8" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#262B28"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M65.5,44.8 Q69.5,43 74,45" />
+
+    <!-- Eyes -->
+    <path
+        android:fillColor="#262B28"
+        android:pathData="M50.5,49.5 A2.2,2.2 0 1,1 50.49,49.5 Z" />
+    <path
+        android:fillColor="#262B28"
+        android:pathData="M69.5,49.5 A2.2,2.2 0 1,1 69.49,49.5 Z" />
+
+    <!-- Subtle Literary Eyeglass Frames -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#333333"
+        android:strokeWidth="1.6"
+        android:pathData="M44.5,49.5 A6,5.5 0 1,1 56.5,49.5 A6,5.5 0 1,1 44.5,49.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#333333"
+        android:strokeWidth="1.6"
+        android:pathData="M63.5,49.5 A6,5.5 0 1,1 75.5,49.5 A6,5.5 0 1,1 63.5,49.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#333333"
+        android:strokeWidth="1.5"
+        android:pathData="M56.5,49.2 L63.5,49.2" />
+
+    <!-- Nose & Warm Smile -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#B87654"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M60,51 L60,57.5 Q59.5,58.8 58,58.8" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#8E4E39"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M54,63.5 Q60,67.5 66,63.5" />
+</vector>

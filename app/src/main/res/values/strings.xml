@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Jagruti Patrika</string>
+    <string name="app_name_odia">ଜାଗୃତି ପତ୍ରିକା</string>
+    <string name="tagline">Connect. Write. Read. Inspire.</string>
+    <string name="tagline_odia">ସଂଯୋଗ • ଲେଖନ • ପଠନ • ପ୍ରେରଣା</string>
+    <string name="nav_feed">Feed</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_write">Write</string>
+    <string name="nav_messages">Messages</string>
+    <string name="nav_profile">Profile</string>
+    <string name="nav_admin">Admin</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="literary_charter_short">Literature first • Odia &amp; English Unicode text only • No image, video, or GIF attachments</string>
+    <string name="notification_channel_id">jagruti_admin_announcements</string>
+    <string name="notification_channel_name">Jagruti Patrika Announcements</string>
+    <string name="notification_channel_description">Official notices, literary events, competitions, open mics, and magazine publications from Jagruti Patrika Admin.</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_header_odia">ଜାଗୃତି ପତ୍ରିକା – ନୂତନ ସୂଚନା</string>
+    <string name="notification_settings_title">Notification Settings</string>
+</resources>

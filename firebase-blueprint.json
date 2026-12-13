@@ -1,0 +1,802 @@
+{
+  "entities": {
+    "AuthorProfile": {
+      "title": "AuthorProfile",
+      "description": "Public literary profile for a Jagruti Patrika writer or reader (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Permanent Firebase Auth UID mirroring authorId." },
+        "authorId": { "type": "string", "description": "Firebase Auth UID of the author." },
+        "displayName": { "type": "string", "description": "Display name of the author." },
+        "odiaName": { "type": "string", "description": "Optional Odia script pen name." },
+        "handle": { "type": "string", "description": "Unique literary handle." },
+        "role": {
+          "type": "string",
+          "enum": [
+            "Poet",
+            "Story Writer",
+            "Article Writer",
+            "Reader",
+            "Teacher",
+            "Student",
+            "Literary Organization",
+            "Emerging Author",
+            "Established Author"
+          ],
+          "description": "Literary community role."
+        },
+        "bio": { "type": "string", "description": "Short literary biography." },
+        "location": { "type": "string", "description": "City or region." },
+        "photoUrl": { "type": "string", "description": "Resolved active remote avatar URL for legacy/read compatibility." },
+        "profilePictureUrl": { "type": "string", "description": "User-uploaded custom Firebase Storage download URL (highest priority)." },
+        "profilePictureStoragePath": { "type": "string", "description": "Firebase Storage object path under profile_pictures/{uid}/." },
+        "googlePhotoUrl": { "type": "string", "description": "Google account photo URL (not copied to Storage; second priority)." },
+        "defaultAvatarType": { "type": "string", "enum": ["", "male", "female"], "description": "Selected bundled built-in default avatar preference." },
+        "followerCount": { "type": "integer", "description": "Count of followers." },
+        "followingCount": { "type": "integer", "description": "Count of followed authors." },
+        "postsCount": { "type": "integer", "description": "Count of published works." },
+        "isPublic": { "type": "boolean", "description": "Whether profile is discoverable in community directory." },
+        "usernameLowercase": { "type": "string", "description": "Lowercase canonical copy of handle for case-insensitive lookup." },
+        "accountStatus": { "type": "string", "enum": ["active", "restricted", "suspended", "terminated"], "description": "Current status of the author account." },
+        "usernameConfirmed": { "type": "boolean", "description": "Whether a new Google-authenticated user has confirmed their custom unique username." },
+        "authProviders": { "type": "array", "description": "Linked Firebase Auth provider IDs (e.g. google.com, password)." },
+        "isVerified": { "type": "boolean", "description": "Admin-controlled verified author badge status." },
+        "verifiedAt": { "type": ["string", "null"], "format": "date-time", "description": "Server timestamp when verification was granted." },
+        "verifiedBy": { "type": ["string", "null"], "description": "Authorized Admin UID who modified verification." },
+        "publishingRestrictedUntil": { "type": ["string", "null"], "format": "date-time", "description": "Optional expiry timestamp of active publishing restriction." },
+        "messagingRestrictedUntil": { "type": ["string", "null"], "format": "date-time", "description": "Optional expiry timestamp of active messaging restriction." },
+        "suspendedUntil": { "type": ["string", "null"], "format": "date-time", "description": "Optional expiry timestamp of temporary suspension." },
+        "moderationNote": { "type": "string", "description": "Non-confidential moderation status note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "authorId",
+        "displayName",
+        "handle",
+        "role",
+        "bio",
+        "location",
+        "followerCount",
+        "followingCount",
+        "postsCount",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateUserInfo": {
+      "title": "PrivateUserInfo",
+      "description": "Owner-only private account metadata including email (never passwords).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "emailVerified": { "type": "boolean" },
+        "authProviders": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "createdAt", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Case-insensitive unique username reservation mapped 1-to-1 to Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string" },
+        "usernameLowercase": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "usernameLowercase", "createdAt", "updatedAt"]
+    },
+    "FollowRelation": {
+      "title": "FollowRelation",
+      "description": "User's followed author record.",
+      "type": "object",
+      "properties": {
+        "targetAuthorId": { "type": "string" },
+        "targetName": { "type": "string" },
+        "targetRole": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetAuthorId", "targetName", "targetRole", "createdAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "User's blocked author record preventing private messaging.",
+      "type": "object",
+      "properties": {
+        "blockedAuthorId": { "type": "string" },
+        "blockedName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockedAuthorId", "blockedName", "createdAt"]
+    },
+    "BookmarkItem": {
+      "title": "BookmarkItem",
+      "description": "User's saved literary reading list item.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "title": { "type": "string" },
+        "authorName": { "type": "string" },
+        "postType": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "title", "authorName", "postType", "createdAt"]
+    },
+    "LiteraryPost": {
+      "title": "LiteraryPost",
+      "description": "Text-only literary publication (Text, Poetry, Story, or Article; imageBase64 and PHOTO are read-only for legacy records).",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorRole": { "type": "string" },
+        "postType": { "type": "string", "enum": ["TEXT", "POETRY", "STORY", "ARTICLE", "PHOTO"] },
+        "category": { "type": "string" },
+        "language": { "type": "string", "enum": ["Odia", "English", "Bilingual"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "tags": { "type": "string", "description": "Up to 5 short literary tags." },
+        "imageBase64": { "type": "string", "description": "Legacy-only compressed JPEG base64 image (forbidden on new posts)." },
+        "readingMinutes": { "type": "integer" },
+        "appreciationCount": { "type": "integer" },
+        "commentCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["published", "under_review", "removed", "rejected", "draft", "archived", "flagged"] },
+        "moderatedAt": { "type": ["string", "null"], "format": "date-time" },
+        "moderatedBy": { "type": ["string", "null"] },
+        "moderationReason": { "type": "string" },
+        "lastReportId": { "type": "string" },
+        "announcementType": { "type": "string", "description": "Optional editorial announcement classification." },
+        "isAdminAnnouncement": { "type": "boolean", "description": "True when published as an official Admin announcement." },
+        "notifyAllAuthors": { "type": "boolean", "description": "True if Admin requested broadcasting this post to all authors." },
+        "notificationTriggered": { "type": "boolean", "description": "True once a broadcast notification has been emitted for this post." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "authorHandle",
+        "authorRole",
+        "postType",
+        "category",
+        "language",
+        "title",
+        "body",
+        "tags",
+        "readingMinutes",
+        "appreciationCount",
+        "commentCount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PostAppreciation": {
+      "title": "PostAppreciation",
+      "description": "Reader appreciation (like) on a literary post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "createdAt"]
+    },
+    "LiteraryComment": {
+      "title": "LiteraryComment",
+      "description": "Discussion comment on a literary post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string" },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "authorRole", "body", "createdAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "Copyright, plagiarism, or community safety report on a post.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "postId": { "type": "string" },
+        "postTitle": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "postId", "postTitle", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "UserReport": {
+      "title": "UserReport",
+      "description": "Safety or harassment report against an author account.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "reportedUserId": { "type": "string" },
+        "reportedUserName": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reportedUserId", "reportedUserName", "conversationId", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1-to-1 text-only conversation metadata between two registered authors.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "participantHandles": { "type": "object" },
+        "participantPhotos": { "type": "object" },
+        "unreadCounts": { "type": "object" },
+        "lastReadAt": { "type": "object" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "participantIds",
+        "participantNames",
+        "participantHandles",
+        "participantPhotos",
+        "unreadCounts",
+        "lastReadAt",
+        "lastMessageText",
+        "lastMessageSenderId",
+        "lastMessageAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Text-only private message within a 1-to-1 author conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderPhotoUrl": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "text": { "type": "string" },
+        "isRead": { "type": "boolean" },
+        "readAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "conversationId",
+        "memberUids",
+        "senderId",
+        "senderName",
+        "senderPhotoUrl",
+        "recipientId",
+        "text",
+        "isRead",
+        "createdAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized editorial moderator/admin record granted by primary admin.",
+      "type": "object",
+      "properties": {
+        "adminId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "grantedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminId", "displayName", "grantedBy", "createdAt"]
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Broadcast notification created when an authorized Admin publishes an announcement or post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "announcementType": { "type": "string" },
+        "postType": { "type": "string", "enum": ["TEXT", "PHOTO", "POETRY", "STORY", "ARTICLE"] },
+        "headerTitle": { "type": "string" },
+        "postTitle": { "type": "string" },
+        "previewText": { "type": "string" },
+        "deliveryStatus": { "type": "string", "enum": ["pending", "sending", "sent", "partial", "no_devices", "failed"] },
+        "targetedAuthorsCount": { "type": "integer" },
+        "targetedTokensCount": { "type": "integer" },
+        "deliveredCount": { "type": "integer" },
+        "failedCount": { "type": "integer" },
+        "lastError": { "type": ["string", "null"] },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "postId",
+        "authorId",
+        "authorName",
+        "announcementType",
+        "postType",
+        "headerTitle",
+        "postTitle",
+        "previewText",
+        "deliveryStatus",
+        "targetedAuthorsCount",
+        "targetedTokensCount",
+        "deliveredCount",
+        "failedCount",
+        "publishedAt",
+        "updatedAt"
+      ]
+    },
+    "UserNotificationState": {
+      "title": "UserNotificationState",
+      "description": "Per-author read receipt state for an Admin notification.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "isRead": { "type": "boolean" },
+        "readAt": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "required": ["notificationId", "userId", "isRead"]
+    },
+    "NotificationPreferences": {
+      "title": "NotificationPreferences",
+      "description": "Per-author push notification settings and bulk mark-read watermark.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "pushEnabled": { "type": "boolean" },
+        "announcementsEnabled": { "type": "boolean" },
+        "allReadBeforeAt": { "type": ["string", "null"], "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "pushEnabled", "announcementsEnabled", "updatedAt"]
+    },
+    "UserDeviceToken": {
+      "title": "UserDeviceToken",
+      "description": "Registered FCM push device token for a multi-device author account.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string" },
+        "userId": { "type": "string" },
+        "fcmToken": { "type": "string" },
+        "pushEnabled": { "type": "boolean" },
+        "platform": { "type": "string" },
+        "deviceLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceId", "userId", "fcmToken", "pushEnabled", "platform", "deviceLabel", "createdAt", "updatedAt"]
+    },
+    "LegalDocument": {
+      "title": "LegalDocument",
+      "description": "Active published legal document (Terms & Conditions, Privacy Policy, or Community Guidelines).",
+      "type": "object",
+      "properties": {
+        "docType": { "type": "string", "enum": ["terms", "privacy", "guidelines"] },
+        "title": { "type": "string" },
+        "version": { "type": "string" },
+        "effectiveDate": { "type": "string" },
+        "lastUpdatedDate": { "type": "string" },
+        "content": { "type": "string" },
+        "summaryOfChanges": { "type": "string" },
+        "requiresReacceptance": { "type": "boolean" },
+        "latestRevisionId": { "type": "string" },
+        "publishedBy": { "type": "string" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "docType",
+        "title",
+        "version",
+        "effectiveDate",
+        "lastUpdatedDate",
+        "content",
+        "summaryOfChanges",
+        "requiresReacceptance",
+        "latestRevisionId",
+        "publishedBy",
+        "publishedAt",
+        "updatedAt"
+      ]
+    },
+    "LegalDocumentRevision": {
+      "title": "LegalDocumentRevision",
+      "description": "Immutable historical revision archive entry for a legal document.",
+      "type": "object",
+      "properties": {
+        "revisionId": { "type": "string" },
+        "docType": { "type": "string", "enum": ["terms", "privacy", "guidelines"] },
+        "title": { "type": "string" },
+        "version": { "type": "string" },
+        "effectiveDate": { "type": "string" },
+        "lastUpdatedDate": { "type": "string" },
+        "content": { "type": "string" },
+        "summaryOfChanges": { "type": "string" },
+        "requiresReacceptance": { "type": "boolean" },
+        "publishedBy": { "type": "string" },
+        "publishedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "revisionId",
+        "docType",
+        "title",
+        "version",
+        "effectiveDate",
+        "lastUpdatedDate",
+        "content",
+        "summaryOfChanges",
+        "requiresReacceptance",
+        "publishedBy",
+        "publishedAt"
+      ]
+    },
+    "ConsentRecord": {
+      "title": "ConsentRecord",
+      "description": "Immutable append-only audit record of user consent acceptances with server timestamps.",
+      "type": "object",
+      "properties": {
+        "recordId": { "type": "string" },
+        "userId": { "type": "string" },
+        "consentScreenVersion": { "type": "string" },
+        "termsVersion": { "type": "string" },
+        "termsAccepted": { "type": "boolean" },
+        "termsAcceptedAt": { "type": "string", "format": "date-time" },
+        "guidelinesVersion": { "type": "string" },
+        "guidelinesAccepted": { "type": "boolean" },
+        "guidelinesAcceptedAt": { "type": "string", "format": "date-time" },
+        "privacyVersion": { "type": "string" },
+        "privacyAcknowledged": { "type": "boolean" },
+        "privacyAcknowledgedAt": { "type": "string", "format": "date-time" },
+        "context": { "type": "string" },
+        "recordedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "recordId",
+        "userId",
+        "consentScreenVersion",
+        "termsVersion",
+        "termsAccepted",
+        "termsAcceptedAt",
+        "guidelinesVersion",
+        "guidelinesAccepted",
+        "guidelinesAcceptedAt",
+        "privacyVersion",
+        "privacyAcknowledged",
+        "privacyAcknowledgedAt",
+        "context",
+        "recordedAt"
+      ]
+    },
+    "ConsentStatus": {
+      "title": "ConsentStatus",
+      "description": "Current consolidated legal consent state per user backed atomically by ConsentRecord.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "latestRecordId": { "type": "string" },
+        "consentScreenVersion": { "type": "string" },
+        "termsVersion": { "type": "string" },
+        "termsAccepted": { "type": "boolean" },
+        "termsAcceptedAt": { "type": "string", "format": "date-time" },
+        "guidelinesVersion": { "type": "string" },
+        "guidelinesAccepted": { "type": "boolean" },
+        "guidelinesAcceptedAt": { "type": "string", "format": "date-time" },
+        "privacyVersion": { "type": "string" },
+        "privacyAcknowledged": { "type": "boolean" },
+        "privacyAcknowledgedAt": { "type": "string", "format": "date-time" },
+        "context": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "latestRecordId",
+        "consentScreenVersion",
+        "termsVersion",
+        "termsAccepted",
+        "termsAcceptedAt",
+        "guidelinesVersion",
+        "guidelinesAccepted",
+        "guidelinesAcceptedAt",
+        "privacyVersion",
+        "privacyAcknowledged",
+        "privacyAcknowledgedAt",
+        "context",
+        "updatedAt"
+      ]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "Unified UGC safety report covering profiles, usernames, posts, comments, and private messages.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string" },
+        "reporterId": { "type": "string" },
+        "reportedUserId": { "type": "string" },
+        "reportedUserName": { "type": "string" },
+        "reportedUserHandle": { "type": "string" },
+        "contentId": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["USER_PROFILE", "USERNAME_PROFILE", "POETRY", "STORY", "ARTICLE", "TEXT", "PHOTO", "COMMENT", "DIRECT_MESSAGE"] },
+        "postId": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "contentPreview": { "type": "string" },
+        "reason": { "type": "string" },
+        "description": { "type": "string" },
+        "priority": { "type": "string", "enum": ["normal", "high", "urgent"] },
+        "status": { "type": "string", "enum": ["pending", "under_review", "resolved", "rejected"] },
+        "resolutionReason": { "type": "string" },
+        "moderatedBy": { "type": ["string", "null"] },
+        "moderatedAt": { "type": ["string", "null"], "format": "date-time" },
+        "dedupeKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reporterId", "reportedUserId", "contentId", "contentType", "reason", "priority", "status", "dedupeKey", "createdAt", "updatedAt"]
+    },
+    "CopyrightComplaint": {
+      "title": "CopyrightComplaint",
+      "description": "Formal copyright and plagiarism infringement complaint with good-faith declaration.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string" },
+        "reporterId": { "type": "string" },
+        "reportedUserId": { "type": "string" },
+        "reportedAuthorName": { "type": "string" },
+        "complainantName": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "originalWorkDescription": { "type": "string" },
+        "infringingTargetId": { "type": "string" },
+        "infringingTargetUrlOrTitle": { "type": "string" },
+        "infringementExplanation": { "type": "string" },
+        "evidenceReference": { "type": "string" },
+        "goodFaithDeclared": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "under_review", "upheld_removed", "rejected", "counter_notice_submitted", "resolved"] },
+        "adminNotes": { "type": "string" },
+        "reviewedBy": { "type": ["string", "null"] },
+        "reviewedAt": { "type": ["string", "null"], "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaintId", "reporterId", "complainantName", "contactEmail", "originalWorkDescription", "infringementExplanation", "goodFaithDeclared", "status", "createdAt", "updatedAt"]
+    },
+    "UserSafetyState": {
+      "title": "UserSafetyState",
+      "description": "Authoritative admin-managed enforcement record for publishing, messaging, and suspension restrictions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "accountStatus": { "type": "string", "enum": ["active", "restricted", "suspended", "terminated"] },
+        "publishingRestrictedUntil": { "type": ["string", "null"], "format": "date-time" },
+        "messagingRestrictedUntil": { "type": ["string", "null"], "format": "date-time" },
+        "suspendedUntil": { "type": ["string", "null"], "format": "date-time" },
+        "isTerminated": { "type": "boolean" },
+        "warningCount": { "type": "integer" },
+        "activeReason": { "type": "string" },
+        "lastActionId": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "accountStatus", "isTerminated", "warningCount", "updatedBy", "updatedAt"]
+    },
+    "AccountModerationAction": {
+      "title": "AccountModerationAction",
+      "description": "Immutable moderation record of warning, restriction, suspension, or content action issued by an Admin.",
+      "type": "object",
+      "properties": {
+        "actionId": { "type": "string" },
+        "userId": { "type": "string" },
+        "actionType": { "type": "string", "enum": ["warning", "publishing_restriction", "messaging_restriction", "temporary_suspension", "permanent_termination", "content_removed", "content_under_review"] },
+        "reason": { "type": "string" },
+        "relatedReportId": { "type": "string" },
+        "relatedPostId": { "type": "string" },
+        "relatedComplaintId": { "type": "string" },
+        "adminUid": { "type": "string" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": ["string", "null"], "format": "date-time" },
+        "appealStatus": { "type": "string", "enum": ["none", "pending", "under_review", "approved", "rejected"] },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actionId", "userId", "actionType", "reason", "adminUid", "startedAt", "appealStatus", "isActive", "createdAt"]
+    },
+    "ModerationAppeal": {
+      "title": "ModerationAppeal",
+      "description": "User appeal or copyright counter-notice requesting Admin review.",
+      "type": "object",
+      "properties": {
+        "appealId": { "type": "string" },
+        "userId": { "type": "string" },
+        "appellantName": { "type": "string" },
+        "appealType": { "type": "string", "enum": ["account_action", "content_moderation", "copyright_counter_notice"] },
+        "actionId": { "type": "string" },
+        "postId": { "type": "string" },
+        "complaintId": { "type": "string" },
+        "explanation": { "type": "string" },
+        "goodFaithStatement": { "type": "boolean" },
+        "evidenceReference": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "under_review", "approved", "rejected"] },
+        "decisionReason": { "type": "string" },
+        "decidedBy": { "type": ["string", "null"] },
+        "decidedAt": { "type": ["string", "null"], "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appealId", "userId", "appealType", "explanation", "status", "createdAt", "updatedAt"]
+    },
+    "ModerationAuditLog": {
+      "title": "ModerationAuditLog",
+      "description": "Append-only immutable Admin moderation audit trail.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string" },
+        "adminUid": { "type": "string" },
+        "actionType": { "type": "string" },
+        "targetType": { "type": "string" },
+        "targetId": { "type": "string" },
+        "affectedUserId": { "type": "string" },
+        "reason": { "type": "string" },
+        "previousValue": { "type": "string" },
+        "newValue": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "adminUid", "actionType", "targetType", "targetId", "reason", "createdAt"]
+    },
+    "SafetyNotification": {
+      "title": "SafetyNotification",
+      "description": "Confidential moderation, warning, restriction, or appeal outcome notification sent only to affected user.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "category": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "actionId": { "type": "string" },
+        "relatedPostId": { "type": "string" },
+        "relatedAppealId": { "type": "string" },
+        "isRead": { "type": "boolean" },
+        "readAt": { "type": ["string", "null"], "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "userId", "category", "title", "message", "isRead", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Editorial administrators authorized to moderate posts and reports."
+    },
+    "/legalDocuments/{docType}": {
+      "schema": { "$ref": "#/entities/LegalDocument" },
+      "description": "Active published legal documents (terms, privacy, guidelines)."
+    },
+    "/legalDocuments/{docType}/revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/LegalDocumentRevision" },
+      "description": "Immutable historical revisions for each legal document."
+    },
+    "/authors/{authorId}": {
+      "schema": { "$ref": "#/entities/AuthorProfile" },
+      "description": "Public literary author profiles."
+    },
+    "/usernames/{usernameLowercase}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Atomic case-insensitive unique username reservation index."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateUserInfo" },
+      "description": "Private PII isolated from public profiles."
+    },
+    "/users/{userId}/consentRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/ConsentRecord" },
+      "description": "Immutable append-only history of user legal consent submissions."
+    },
+    "/users/{userId}/consentStatus/{statusId}": {
+      "schema": { "$ref": "#/entities/ConsentStatus" },
+      "description": "Consolidated current legal consent status per user (docId: current)."
+    },
+    "/users/{userId}/safetyState/{docId}": {
+      "schema": { "$ref": "#/entities/UserSafetyState" },
+      "description": "Admin-enforced account restriction and suspension state per user (docId: current)."
+    },
+    "/users/{userId}/safetyNotifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/SafetyNotification" },
+      "description": "User-scoped notifications for content removals, warnings, restrictions, and appeal decisions."
+    },
+    "/users/{userId}/following/{targetAuthorId}": {
+      "schema": { "$ref": "#/entities/FollowRelation" },
+      "description": "Authors followed by the user."
+    },
+    "/users/{userId}/blocked/{targetAuthorId}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "Authors blocked by the user from messaging, following, and commenting."
+    },
+    "/users/{userId}/bookmarks/{postId}": {
+      "schema": { "$ref": "#/entities/BookmarkItem" },
+      "description": "Literary works bookmarked by the user."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/LiteraryPost" },
+      "description": "Community literary posts across Text, Photo, Poetry, Story, and Article formats."
+    },
+    "/posts/{postId}/appreciations/{userId}": {
+      "schema": { "$ref": "#/entities/PostAppreciation" },
+      "description": "Appreciation reactions on a literary post."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/LiteraryComment" },
+      "description": "Literary discussion comments on a post."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ModerationReport" },
+      "description": "Legacy publication moderation reports."
+    },
+    "/userReports/{reportId}": {
+      "schema": { "$ref": "#/entities/UserReport" },
+      "description": "Legacy safety reports against users."
+    },
+    "/safetyReports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Unified UGC safety reports across profiles, usernames, works, comments, and private messages."
+    },
+    "/copyrightComplaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/CopyrightComplaint" },
+      "description": "Formal copyright & plagiarism infringement complaints."
+    },
+    "/moderationActions/{actionId}": {
+      "schema": { "$ref": "#/entities/AccountModerationAction" },
+      "description": "Immutable admin account/content moderation records."
+    },
+    "/moderationAppeals/{appealId}": {
+      "schema": { "$ref": "#/entities/ModerationAppeal" },
+      "description": "User appeals and copyright counter-notices."
+    },
+    "/moderationAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ModerationAuditLog" },
+      "description": "Immutable append-only Admin moderation audit trail."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private 1-to-1 author conversations."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Text-only direct messages inside a conversation."
+    },
+    "/adminNotifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AdminNotification" },
+      "description": "Official Admin broadcast notifications linked 1-to-1 with published post IDs."
+    },
+    "/users/{userId}/notificationStates/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotificationState" },
+      "description": "Per-user read state for each Admin notification."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/NotificationPreferences" },
+      "description": "Per-user notification preferences including push toggle."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/UserDeviceToken" },
+      "description": "Multi-device FCM registration tokens per author."
+    }
+  }
+}

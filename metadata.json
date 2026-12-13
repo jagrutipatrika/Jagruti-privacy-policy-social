@@ -1,0 +1,6 @@
+{
+  "name": "Jagruti Patrika",
+  "description": "Odia-first literary social networking app for poetry, stories, articles, photo essays, and community literary discussions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
